@@ -52,12 +52,13 @@ def main():
                         f"{pv('time_adj')} & {pv('acq_time')} & {pv('para_ba_writer_split')} & -- & {pv('writer_id_top1')} & {con} \\\\")
     whole = (FIG / "table_main.tex").read_text().strip().splitlines()
     ctrl = [l for l in whole if l.startswith(("Photo int.", "Paper only"))]
-    whole = [l for l in whole if l not in ctrl]
+    ctrl = [l.replace("Photo int. &", "Photo intensity &", 1) for l in ctrl]
+    whole = [l for l in whole if not l.startswith(("Photo int.", "Paper only"))]
     while whole and whole[-1].startswith("\\addlinespace"):
         whole.pop()
     main_rows += ["\\addlinespace[3pt]", head("Controls (grey levels of the whole photograph; no handwriting)", 9)] + ctrl
     (FIG / "table_main_whole.tex").write_text("\n".join(whole) + "\n")
-    pit_rows += ["\\addlinespace[3pt]", head("Whole photograph (as in the earlier analysis)", 10)] + (FIG / "table_pitfalls.tex").read_text().strip().splitlines()
+    pit_rows += ["\\addlinespace[3pt]", head("Whole photograph (as in the earlier analysis)", 10)] + [l.replace("Photo int. &", "Photo intensity &", 1) for l in (FIG / "table_pitfalls.tex").read_text().strip().splitlines()]
     (FIG / "table_main_ijdar.tex").write_text("\n".join(main_rows) + "\n")
     (FIG / "table_pitfalls_ijdar.tex").write_text("\n".join(pit_rows) + "\n")
     text_rows = []
