@@ -5,6 +5,7 @@ Inputs (all saved results; nothing is refitted here):
   results/ijdar_dev_2026-11-12/adjusted_inference/summary.json   (scripts/run_adjusted_inference.py)
   results/ijdar_dev_2026-11-12/linefree_secondary/writer_predictions.csv.gz   (line-free HC-183, SVM, condition A)
   results/csafe_ijdar_2026-11-12/csafe_metrics_summary.csv        (HC-183 text block, SVM, conditions A and X)
+Also the range of the 20 repetition means of line-free HC-183 (linefree_metrics_summary.csv).
 Outputs: manuscripts/ijdar/figures/adjusted_macros.tex and the table_adjusted_inference block of supplementary.tex.
 Recalls are means over the 20 repetitions; the positive likelihood ratio is mean left recall / (1 - mean right recall)
 with left-handedness as the positive class.
@@ -64,6 +65,11 @@ def main():
         x = c[(c.rep == "hc183_tb") & (c.clf == "svm") & (c.analysis == an)].iloc[0]
         put(f"vRec{t}L", pct(x.recall_left)); put(f"vRec{t}R", pct(x.recall_right))
         put(f"vLr{t}", f"{x.recall_left / (1 - x.recall_right):.1f}")
+    # range of the 20 repetition means (line-free HC-183, SVM, condition A)
+    lf = pd.read_csv(DEV / "linefree_metrics_summary.csv")
+    r = lf[(lf.rep == "hc183_lf") & (lf.clf == "svm") & (lf.analysis == "A")].iloc[0]
+    assert abs(r.ba_mean - 0.705) < 6e-4 and r.n_splits == 20
+    put("vHcLfRepMin", pct(r.ba_min)); put("vHcLfRepMax", pct(r.ba_max))
     (MS / "figures/adjusted_macros.tex").write_text("\n".join(m) + "\n")
 
     # Supplementary Table S4 rows
